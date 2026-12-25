@@ -5,6 +5,10 @@ Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 백색소�
 Sleep sounds and tones that are synthesized on your device. No recordings, no
 account, no network.
 
+| Sounds | Sleep timer | Tone |
+|---|---|---|
+| <img src="docs/home.png" width="240" alt="Sound tiles with a campfire playing"> | <img src="docs/timer.png" width="240" alt="Ring showing the time left"> | <img src="docs/tone.png" width="240" alt="Tone generator set to 200 Hz"> |
+
 ## Features
 
 - 20 sounds: white, pink and brown noise, rain, waves, fan, campfire, forest
