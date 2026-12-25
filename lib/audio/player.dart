@@ -14,6 +14,9 @@ export 'timer_setting.dart';
 /// Frames rendered per block, 0.2 s.
 const int chunkFrames = 8820;
 
+/// Loops kept in memory, so that going back to a mix needs no new synthesis.
+const int cachedLoops = maxTracks + 1;
+
 class PlayerState {
   const PlayerState({
     required this.tracks,
@@ -267,7 +270,9 @@ class PlayerController extends Notifier<PlayerState> {
         continue;
       }
       final sound = Sound.byId(track.soundId)!;
-      final loop = _loops[sound];
+      // Put back at the end: the first key is the longest unused one.
+      final loop = _loops.remove(sound);
+      if (loop != null) _loops[sound] = loop;
       if (loop == null) {
         _load(sound);
       } else {
@@ -279,8 +284,19 @@ class PlayerController extends Notifier<PlayerState> {
         );
       }
     }
-    // Loops are a few megabytes each; keep only the ones in use.
-    _loops.removeWhere((sound, _) => !wanted.contains(sound.name));
+    _trimLoops(wanted);
+  }
+
+  /// Loops are a few megabytes each; drops the longest unused ones.
+  void _trimLoops(Set<String> wanted) {
+    final unused = [
+      for (final sound in _loops.keys)
+        if (!wanted.contains(sound.name)) sound,
+    ];
+    for (final sound in unused) {
+      if (_loops.length <= cachedLoops) break;
+      _loops.remove(sound);
+    }
   }
 
   Future<void> _load(Sound sound) async {
