@@ -22,8 +22,8 @@ void main() {
 
   test('without a fade it stops at full volume', () {
     final timer = SleepTimer.after(start, minTimer);
-    expect(timer.gainAt(plus(14)), 1);
-    expect(timer.gainAt(plus(15)), 0);
+    expect(timer.gainAt(plus(4)), 1);
+    expect(timer.gainAt(plus(5)), 0);
   });
 
   test('endless never finishes', () {
