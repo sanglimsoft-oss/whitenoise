@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:whitenoise_core/whitenoise_core.dart';
 
 import '../../audio/player.dart';
 import '../../audio/providers.dart';
@@ -37,6 +38,14 @@ class _NightClockPageState extends ConsumerState<NightClockPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(playerProvider);
+    // Once the sound has ended the phone may sleep again.
+    ref.listen(playerProvider.select((s) => s.playback), (previous, next) {
+      if (next == PlaybackState.stopped) {
+        _keepAwake(false);
+      } else if (previous == PlaybackState.stopped) {
+        _keepAwake(true);
+      }
+    });
     return Scaffold(
       backgroundColor: Colors.black,
       body: Semantics(
@@ -60,12 +69,15 @@ class _NightClockPageState extends ConsumerState<NightClockPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        formatClock(now.hour, now.minute),
-                        style: const TextStyle(
-                          color: Color(0xFF5A5A5A),
-                          fontSize: 64,
-                          fontWeight: FontWeight.w200,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          formatClock(now.hour, now.minute),
+                          style: const TextStyle(
+                            color: Color(0xFF5A5A5A),
+                            fontSize: 64,
+                            fontWeight: FontWeight.w200,
+                          ),
                         ),
                       ),
                       if (left != null)

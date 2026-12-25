@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:whitenoise_core/whitenoise_core.dart';
 
@@ -230,6 +230,8 @@ class PlayerController extends Notifier<PlayerState> {
       for (final t in preset.tracks)
         if (t.isTone || Sound.byId(t.soundId) != null) t,
     ];
+    // A damaged or newer preset may name only sounds that do not exist.
+    if (tracks.isEmpty) return;
     final tone = tracks.where((t) => t.isTone).firstOrNull;
     state = state.copyWith(
       master: preset.master,
@@ -284,11 +286,16 @@ class PlayerController extends Notifier<PlayerState> {
   Future<void> _load(Sound sound) async {
     if (!_pending.add(sound)) return;
     state = state.copyWith(loading: true);
-    final loop = await ref.read(loopLoaderProvider)(sound);
+    Float32List? loop;
+    try {
+      loop = await ref.read(loopLoaderProvider)(sound);
+    } on Object catch (error) {
+      debugPrint('synthesis: $error');
+    }
     _pending.remove(sound);
     if (!ref.mounted) return;
     state = state.copyWith(loading: _pending.isNotEmpty);
-    if (state.has(sound)) {
+    if (loop != null && state.has(sound)) {
       _loops[sound] = loop;
       _sync();
     }
@@ -316,8 +323,14 @@ class PlayerController extends Notifier<PlayerState> {
     _sync();
     _pump();
     _watchdog?.cancel();
-    // Restarts the stream if a request for data ever gets lost.
+    // Restarts the stream if a request for data ever gets lost. It also runs
+    // while paused or interrupted, so that the timer still ends the session and
+    // Android lets go of the foreground service and its wake lock.
     _watchdog = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (state.sleep?.isFinished(_now) ?? false) {
+        stop();
+        return;
+      }
       final last = _lastFeed;
       if (last == null || _now.difference(last).inMilliseconds >= 900) _pump();
     });
@@ -333,6 +346,7 @@ class PlayerController extends Notifier<PlayerState> {
 
   void stop() {
     if (state.playback == PlaybackState.stopped) return;
+    _watchdog?.cancel();
     final wasPlaying = state.isPlaying;
     state = state.copyWith(
       playback: nextPlaybackState(state.playback, PlaybackEvent.stop),
@@ -343,7 +357,6 @@ class PlayerController extends Notifier<PlayerState> {
   }
 
   void _fadeOut() {
-    _watchdog?.cancel();
     _output.feed(_engine.render(chunkFrames, level: 0));
   }
 
@@ -368,12 +381,12 @@ class PlayerController extends Notifier<PlayerState> {
       case AudioEvent.noisy:
         pause();
       case AudioEvent.interrupted:
-        final next = nextPlaybackState(
-          state.playback,
-          PlaybackEvent.interruptionBegan,
+        state = state.copyWith(
+          playback: nextPlaybackState(
+            state.playback,
+            PlaybackEvent.interruptionBegan,
+          ),
         );
-        if (next == PlaybackState.interrupted) _watchdog?.cancel();
-        state = state.copyWith(playback: next);
       case AudioEvent.resumable:
         if (state.playback != PlaybackState.interrupted) return;
         if (state.sleep?.isFinished(_now) ?? false) {

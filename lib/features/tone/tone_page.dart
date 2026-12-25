@@ -29,7 +29,9 @@ class TonePage extends ConsumerWidget {
       context: context,
       builder: (_) => const _HzDialog(),
     );
-    if (hz != null) ref.read(playerProvider.notifier).setTone(hz: hz);
+    if (hz != null && context.mounted) {
+      ref.read(playerProvider.notifier).setTone(hz: hz);
+    }
   }
 
   @override

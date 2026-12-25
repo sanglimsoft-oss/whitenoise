@@ -49,7 +49,7 @@ class PresetsPage extends ConsumerWidget {
       context: context,
       builder: (_) => _NameDialog(mix.preset.name),
     );
-    if (name == null || name.isEmpty) return;
+    if (name == null || name.isEmpty || !context.mounted) return;
     ref
         .read(presetsProvider.notifier)
         .set(slot, SavedMix(mix.preset.copyWith(name: name), mix.timer));

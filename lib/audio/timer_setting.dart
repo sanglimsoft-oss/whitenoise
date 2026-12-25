@@ -32,13 +32,7 @@ class TimerSetting {
       case TimerKind.endless:
         return SleepTimer.endless(at);
       case TimerKind.eightHours:
-        final end = at.add(const Duration(hours: 8));
-        return SleepTimer.until(
-          at,
-          hour: end.hour,
-          minute: end.minute,
-          fade: fade,
-        );
+        return SleepTimer.overnight(at, const Duration(hours: 8), fade: fade);
       case TimerKind.until:
         return SleepTimer.until(at, hour: hour, minute: minute, fade: fade);
     }

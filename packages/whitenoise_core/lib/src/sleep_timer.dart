@@ -36,6 +36,17 @@ class SleepTimer {
     return SleepTimer._(startedAt, startedAt.add(length), _check(fade, length));
   }
 
+  /// Ends exactly [length] after [startedAt], for nights longer than
+  /// [maxTimer]. Elapsed time, so a clock change does not move the end.
+  factory SleepTimer.overnight(
+    DateTime startedAt,
+    Duration length, {
+    Duration fade = Duration.zero,
+  }) {
+    if (length <= maxTimer) throw ArgumentError.value(length, 'length');
+    return SleepTimer._(startedAt, startedAt.add(length), _check(fade, length));
+  }
+
   /// Ends the next time the local clock shows [hour]:[minute].
   factory SleepTimer.until(
     DateTime startedAt, {

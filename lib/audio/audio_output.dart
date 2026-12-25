@@ -46,7 +46,7 @@ class PcmAudioOutput implements AudioOutput {
   final int sampleRate;
   final _events = StreamController<AudioEvent>.broadcast();
   VoidCallback _onNeedData = () {};
-  AudioSession? _session;
+  Future<AudioSession>? _session;
   int _generation = 0;
 
   @override
@@ -59,10 +59,12 @@ class PcmAudioOutput implements AudioOutput {
   Future<bool> activate() async {
     _generation++;
     try {
-      final session = _session ?? await _open();
+      // Shared, so that a second tap cannot set the device up twice.
+      final session = await (_session ??= _open());
       return await session.setActive(true);
     } on Exception catch (error) {
       debugPrint('audio: $error');
+      _session = null;
       return false;
     }
   }
@@ -93,7 +95,7 @@ class PcmAudioOutput implements AudioOutput {
     session.becomingNoisyEventStream.listen(
       (_) => _events.add(AudioEvent.noisy),
     );
-    return _session = session;
+    return session;
   }
 
   @override
@@ -113,7 +115,7 @@ class PcmAudioOutput implements AudioOutput {
     await Future<void>.delayed(const Duration(seconds: 1));
     if (generation != _generation) return;
     try {
-      await _session?.setActive(false);
+      await (await _session)?.setActive(false);
     } on Exception catch (error) {
       debugPrint('audio: $error');
     }

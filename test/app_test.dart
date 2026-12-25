@@ -102,6 +102,18 @@ void main() {
     expect(find.byTooltip('Play'), findsOneWidget);
   });
 
+  testWidgets('the timer also ends a paused session', (tester) async {
+    final harness = await pumpApp(tester);
+    await tester.tap(find.byTooltip('Play'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Pause'));
+    await settle(tester);
+    harness.now = harness.now.add(const Duration(minutes: 31));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('Stops after 30 min'), findsOneWidget);
+  });
+
   testWidgets('night clock keeps the screen on until tapped', (tester) async {
     final harness = await pumpApp(tester);
     await tester.tap(find.byTooltip('Timer'));
