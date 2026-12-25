@@ -16,7 +16,7 @@ account, no network.
 - Mix up to three tracks, each with its own volume.
 - Tone generator from 20 to 20,000 Hz, and two tones (a left/right difference
   of 1 to 40 Hz, for headphones). The tone is a track of the mix.
-- Sleep timer of 15 to 120 minutes, 8 hours, a wake time or no limit, with an
+- Sleep timer of 5 to 120 minutes, 8 hours, a wake time or no limit, with an
   optional fade out, and a dim night clock.
 - Keeps playing in the background with lock screen controls, and comes back
   after a phone call.

@@ -68,9 +68,9 @@ class _TimerPageState extends ConsumerState<TimerPage> {
               Slider(
                 key: const ValueKey('timer-slider'),
                 value: slider,
-                min: 15,
+                min: 5,
                 max: 120,
-                divisions: 7,
+                divisions: 23,
                 label: context.t('${slider.round()} min', '${slider.round()}분'),
                 onChanged: (v) => setState(() => _dragging = v),
                 onChangeEnd: (v) {

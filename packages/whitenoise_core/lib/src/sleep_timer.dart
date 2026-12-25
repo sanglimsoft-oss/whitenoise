@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 /// Shortest fixed timer.
-const Duration minTimer = Duration(minutes: 15);
+const Duration minTimer = Duration(minutes: 5);
 
 /// Longest fixed timer. Use [SleepTimer.until] or no end for longer nights.
 const Duration maxTimer = Duration(minutes: 120);

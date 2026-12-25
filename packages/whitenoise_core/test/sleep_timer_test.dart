@@ -50,7 +50,7 @@ void main() {
 
   test('rejects out-of-range values', () {
     expect(
-      () => SleepTimer.after(start, const Duration(minutes: 14)),
+      () => SleepTimer.after(start, const Duration(minutes: 4)),
       throwsArgumentError,
     );
     expect(

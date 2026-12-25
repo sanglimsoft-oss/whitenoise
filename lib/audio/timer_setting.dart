@@ -53,7 +53,7 @@ class TimerSetting {
     if (text == 'h8') return eightHours;
     if (text.startsWith('m')) {
       final n = int.tryParse(text.substring(1));
-      return n != null && n >= 15 && n <= 120
+      return n != null && n >= minTimer.inMinutes && n <= maxTimer.inMinutes
           ? TimerSetting.minutes(n)
           : fallback;
     }
