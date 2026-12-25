@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:whitenoise_core/whitenoise_core.dart';
 
 import '../../audio/player.dart';
@@ -38,14 +39,9 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(playerProvider);
     final player = ref.read(playerProvider.notifier);
-    final grid = SliverGridDelegateWithMaxCrossAxisExtent(
-      maxCrossAxisExtent: 220,
-      mainAxisExtent: 60 + MediaQuery.textScalerOf(context).scale(28),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-    );
+    final grid = tileGrid(context);
 
-    Widget tile(Sound sound) => SoundTile(
+    Widget tile(Sound sound) => SlTile(
       key: ValueKey(sound.name),
       icon: soundIcon(sound),
       label: soundName(sound, korean: context.isKorean),
@@ -95,7 +91,7 @@ class HomePage extends ConsumerWidget {
                     for (final sound in Sound.values)
                       if (sound.group == group) tile(sound),
                     if (group == SoundGroup.basic)
-                      SoundTile(
+                      SlTile(
                         key: const ValueKey(toneKey),
                         icon: toneIcon,
                         label: context.t('Tone', '주파수'),
@@ -111,58 +107,6 @@ class HomePage extends ConsumerWidget {
         ),
       ),
       bottomNavigationBar: const Dock(),
-    );
-  }
-}
-
-class SoundTile extends StatelessWidget {
-  const SoundTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final foreground = selected ? colors.surface : colors.onSurface;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? colors.onSurface : colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icon, color: foreground, size: 22),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

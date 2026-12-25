@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:whitenoise_core/whitenoise_core.dart';
 
 import '../../audio/player.dart';
@@ -84,23 +85,22 @@ String timerSummary(BuildContext context, PlayerState state, DateTime now) {
 }
 
 class PlayButton extends ConsumerWidget {
-  const PlayButton({super.key, this.size = 52});
+  const PlayButton({super.key, this.size = 48});
 
   final double size;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(playerProvider);
-    return IconButton.filled(
+    return ActionDot(
+      size: size,
       tooltip: state.isPlaying
           ? context.t('Pause', '일시정지')
           : context.t('Play', '재생'),
-      iconSize: size / 2,
-      constraints: BoxConstraints.tightFor(width: size, height: size),
       onPressed: state.tracks.isEmpty
           ? null
           : () => ref.read(playerProvider.notifier).toggle(),
-      icon: Icon(state.isPlaying ? Icons.pause : Icons.play_arrow),
+      icon: state.isPlaying ? Icons.pause : Icons.play_arrow,
     );
   }
 }
@@ -112,68 +112,37 @@ class Dock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(playerProvider);
     final now = ref.watch(clockProvider);
-    final theme = Theme.of(context);
-    final title = state.tracks.isEmpty
-        ? context.t('Pick a sound', '소리를 고르세요')
-        : mixName(state.tracks, korean: context.isKorean);
-    return Material(
-      color: theme.colorScheme.surfaceContainerHighest,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              const PlayButton(),
-              const SizedBox(width: 12),
-              Expanded(
-                child: InkWell(
-                  key: const ValueKey('open-timer'),
-                  onTap: () => openPage(context, const TimerPage()),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      Ticking(
-                        active: state.playback != PlaybackState.stopped,
-                        builder: (context) => Text(
-                          state.loading
-                              ? context.t('Preparing sound…', '소리 준비 중…')
-                              : timerSummary(context, state, now()),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    return Ticking(
+      active: state.playback != PlaybackState.stopped,
+      builder: (context) => ActionDock(
+        key: const ValueKey('open-timer'),
+        action: const PlayButton(),
+        title: state.tracks.isEmpty
+            ? context.t('Pick a sound', '소리를 고르세요')
+            : mixName(state.tracks, korean: context.isKorean),
+        caption: state.loading
+            ? context.t('Preparing sound…', '소리 준비 중…')
+            : timerSummary(context, state, now()),
+        onTap: () => openPage(context, const TimerPage()),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: context.t('Timer', '타이머'),
+              onPressed: () => openPage(context, const TimerPage()),
+              icon: const Icon(Icons.bedtime_outlined),
+            ),
+            IconButton(
+              tooltip: context.t('Adjust', '조절'),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (_) => const MixSheet(),
               ),
-              IconButton(
-                tooltip: context.t('Timer', '타이머'),
-                onPressed: () => openPage(context, const TimerPage()),
-                icon: const Icon(Icons.bedtime_outlined),
-              ),
-              IconButton(
-                tooltip: context.t('Adjust', '조절'),
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  showDragHandle: true,
-                  builder: (_) => const MixSheet(),
-                ),
-                icon: const Icon(Icons.tune),
-              ),
-            ],
-          ),
+              icon: const Icon(Icons.tune),
+            ),
+          ],
         ),
       ),
     );

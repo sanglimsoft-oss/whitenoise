@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:whitenoise_core/whitenoise_core.dart';
 
-import '../../app.dart';
 import '../../audio/player.dart';
 import '../../audio/providers.dart';
 import '../../core/strings.dart';
@@ -39,7 +39,7 @@ class _TimerPageState extends ConsumerState<TimerPage> {
     final state = ref.watch(playerProvider);
     final player = ref.read(playerProvider.notifier);
     final timer = state.timer;
-    final theme = appTheme(Brightness.dark);
+    final theme = sanglimTheme(Brightness.dark);
     final slider =
         _dragging ??
         (timer.kind == TimerKind.minutes ? timer.minutes.toDouble() : 30.0);
@@ -277,7 +277,7 @@ class _RingPainter extends CustomPainter {
     canvas.drawOval(rect, paint);
     const top = -math.pi / 2;
     paint
-      ..color = accent
+      ..color = SlTone.dark.accent
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, top, 2 * math.pi * progress, false, paint);
     if (fadeShare > 0) {

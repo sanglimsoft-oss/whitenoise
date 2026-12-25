@@ -85,6 +85,8 @@ void main() {
     expect(find.text('120:00'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.byTooltip('Play'), 100);
+    await tester.ensureVisible(find.byTooltip('Play'));
+    await tester.pump();
     await tester.tap(find.byTooltip('Play'));
     await settle(tester);
     harness.now = harness.now.add(const Duration(hours: 1));
